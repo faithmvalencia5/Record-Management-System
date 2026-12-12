@@ -416,26 +416,7 @@ function applyAnalyticsDateRange(showFeedback = false) {
   if (approvalRateEl) approvalRateEl.textContent = `${approvalRate.toFixed(1)}%`;
   if (rejectionRateEl) rejectionRateEl.textContent = `${rejectionRate.toFixed(1)}%`;
 
-  const resubmissionTotal = filtered.reduce((sum, application) =>
-    sum + Math.max(0, Number(application.resubmission_count) || 0), 0);
-  const resubmissionEl = document.getElementById('analytics-resubmission-count');
-  if (resubmissionEl) resubmissionEl.textContent = resubmissionTotal.toLocaleString();
 
-  const rejectionReasons = new Map();
-  filtered.forEach(application => {
-    const reason = String(application.rejection_reason || '').trim();
-    if (reason) rejectionReasons.set(reason, (rejectionReasons.get(reason) || 0) + 1);
-  });
-  const reasonsEl = document.getElementById('analytics-rejection-reasons');
-  if (reasonsEl) {
-    const sortedReasons = [...rejectionReasons.entries()].sort((a, b) => b[1] - a[1]);
-    reasonsEl.innerHTML = sortedReasons.length
-      ? sortedReasons.map(([reason, count]) =>
-          '<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--border-color,#e5e7eb)"><span>' +
-          escapeApplicationHtml(reason) + '</span><strong>' + count.toLocaleString() + '</strong></div>'
-        ).join('')
-      : 'No rejection reasons recorded for this period.';
-  }
 
   updateLiveAnalyticsCharts(filtered);
   const allStatusesZero = Object.values(counts).every(count => count === 0);
